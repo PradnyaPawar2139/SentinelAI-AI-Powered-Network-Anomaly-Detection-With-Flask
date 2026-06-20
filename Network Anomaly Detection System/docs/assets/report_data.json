@@ -1,0 +1,94 @@
+{
+  "accuracy": 1.0,
+  "classification_report": {
+    "Brute Force": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 121.0
+    },
+    "DDoS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 135.0
+    },
+    "Data Exfiltration": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 102.0
+    },
+    "Normal": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 615.0
+    },
+    "Port Scan": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 127.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1100.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1100.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      615,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      121,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      135,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      102,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      127
+    ]
+  ],
+  "classes": [
+    "Normal",
+    "Brute Force",
+    "DDoS",
+    "Data Exfiltration",
+    "Port Scan"
+  ],
+  "test_rows": 1100,
+  "average_confidence": 0.9940987719425208
+}

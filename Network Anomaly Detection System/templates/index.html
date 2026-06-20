@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SentinelAI | Network Anomaly Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">S</span><div><strong>SentinelAI</strong><small>Threat Intelligence</small></div></div>
+    <nav>
+      <button class="nav-item active" data-tab="dashboard"><span>◈</span> Dashboard</button>
+      <button class="nav-item" data-tab="analyze"><span>⌁</span> Analyze Traffic</button>
+      <button class="nav-item" data-tab="batch"><span>▤</span> Batch Scanner</button>
+      <button class="nav-item" data-tab="performance"><span>◎</span> Model Performance</button>
+    </nav>
+    <div class="model-card">
+      <span class="online-dot"></span><strong>Detection engine online</strong>
+      <small>Random Forest • v1.0</small>
+      <div class="mini-progress"><span style="width: {{ '%.1f'|format(metrics.accuracy * 100) }}%"></span></div>
+      <small>{{ '%.2f'|format(metrics.accuracy * 100) }}% validated accuracy</small>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div><p class="eyebrow">AI-POWERED SECURITY OPERATIONS</p><h1>Network Anomaly Detection</h1></div>
+      <div class="header-actions"><span class="status-pill"><i></i> Live protection</span><span class="avatar">PA</span></div>
+    </header>
+
+    <section id="dashboard" class="tab-panel active">
+      <div class="hero">
+        <div><span class="hero-chip">REAL-TIME MONITORING</span><h2>See the threat before<br>it becomes an incident.</h2><p>Machine learning analyzes traffic behavior, detects suspicious patterns and ranks every alert by severity.</p><button class="primary jump-analyze">Analyze a connection →</button></div>
+        <div class="radar"><div class="radar-ring r1"></div><div class="radar-ring r2"></div><div class="radar-ring r3"></div><div class="radar-sweep"></div><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i><span>SCANNING</span></div>
+      </div>
+      <div class="kpi-grid">
+        <article><span>Traffic analyzed</span><strong>{{ summary.total }}</strong><small>sample network events</small></article>
+        <article><span>Anomalies detected</span><strong class="danger">{{ summary.anomalies }}</strong><small>{{ summary.detection_rate }}% of observed traffic</small></article>
+        <article><span>Normal traffic</span><strong class="success">{{ summary.normal }}</strong><small>trusted connections</small></article>
+        <article><span>Critical alerts</span><strong class="warning">{{ summary.critical }}</strong><small>immediate action suggested</small></article>
+      </div>
+      <div class="dashboard-grid">
+        <article class="panel chart-panel"><div class="panel-title"><div><span>Threat distribution</span><small>Classification by AI detection engine</small></div><span class="live-label">● LIVE</span></div><img src="data:image/png;base64,{{ summary.chart }}" alt="Traffic classification chart"></article>
+        <article class="panel"><div class="panel-title"><div><span>Highest-risk events</span><small>Ranked by anomaly score</small></div></div>
+          <div class="alerts">
+          {% for row in summary.recent[:5] %}
+            <div class="alert-row"><span class="threat-icon {{ row.severity|lower }}">!</span><div><strong>{{ row.prediction }}</strong><small>{{ row.protocol }} / {{ row.service }} • {{ row.packets|int }} packets</small></div><b>{{ '%.0f'|format(row.anomaly_score * 100) }}</b></div>
+          {% endfor %}
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="analyze" class="tab-panel">
+      <div class="section-heading"><p class="eyebrow">SINGLE EVENT INSPECTION</p><h2>Analyze network traffic</h2><p>Enter connection characteristics and let the model estimate the threat type, confidence and severity.</p></div>
+      <div class="form-layout">
+        <form id="prediction-form" class="panel form-panel">
+          <div class="field-grid">
+            <label>Protocol<select name="protocol"><option>TCP</option><option>UDP</option><option>ICMP</option></select></label>
+            <label>Service<select name="service"><option>HTTP</option><option>HTTPS</option><option>DNS</option><option>SSH</option><option>Other</option></select></label>
+            <label>Duration (seconds)<input name="duration" type="number" step="0.1" value="4"></label>
+            <label>Source bytes<input name="src_bytes" type="number" value="650"></label>
+            <label>Destination bytes<input name="dst_bytes" type="number" value="300"></label>
+            <label>Packet count<input name="packets" type="number" value="520"></label>
+            <label>Failed logins<input name="failed_logins" type="number" value="0"></label>
+            <label>Connections / sec<input name="connection_rate" type="number" step="0.1" value="230"></label>
+            <label>Unique destination ports<input name="unique_ports" type="number" value="4"></label>
+            <label>Same-host ratio (0–1)<input name="same_host_ratio" type="number" step="0.01" min="0" max="1" value="0.94"></label>
+          </div>
+          <button class="primary wide" type="submit">Run AI threat analysis</button>
+        </form>
+        <article id="result-card" class="panel result-card waiting"><div class="shield">◇</div><h3>Ready to inspect</h3><p>Submit traffic details to receive an AI classification.</p></article>
+      </div>
+    </section>
+
+    <section id="batch" class="tab-panel">
+      <div class="section-heading"><p class="eyebrow">BULK SECURITY ANALYSIS</p><h2>Scan a CSV traffic log</h2><p>Upload many events at once and export the highest-risk findings for incident review.</p></div>
+      <article class="panel upload-panel">
+        <div class="upload-icon">⇧</div><h3>Drop your traffic dataset here</h3><p>Required columns are normalized automatically. Missing optional values receive safe defaults.</p>
+        <input id="csv-file" type="file" accept=".csv">
+        <div><label class="secondary" for="csv-file">Choose CSV file</label><a href="/api/sample" class="text-link">Download sample dataset</a></div>
+      </article>
+      <div id="batch-result"></div>
+    </section>
+
+    <section id="performance" class="tab-panel">
+      <div class="section-heading"><p class="eyebrow">VALIDATED MODEL QUALITY</p><h2>Performance & explainability</h2><p>Evaluation on a stratified, unseen test set generated from representative network behaviors.</p></div>
+      <div class="metric-hero"><div><span>Overall accuracy</span><strong>{{ '%.2f'|format(metrics.accuracy * 100) }}%</strong></div><div><span>Average confidence</span><strong>{{ '%.2f'|format(metrics.average_confidence * 100) }}%</strong></div><div><span>Test samples</span><strong>{{ metrics.test_rows }}</strong></div></div>
+      <article class="panel performance-table"><table><thead><tr><th>Traffic class</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>Support</th></tr></thead><tbody>
+      {% for label in metrics.classes %}{% set m = metrics.classification_report[label] %}
+      <tr><td><span class="class-dot c{{ loop.index }}"></span>{{ label }}</td><td>{{ '%.3f'|format(m.precision) }}</td><td>{{ '%.3f'|format(m.recall) }}</td><td>{{ '%.3f'|format(m['f1-score']) }}</td><td>{{ m.support|int }}</td></tr>
+      {% endfor %}
+      </tbody></table></article>
+      <div class="explain-grid"><article class="panel"><h3>Why Random Forest?</h3><p>It captures non-linear relationships between packet volume, connection rate, ports and authentication behavior while remaining fast enough for interactive scoring.</p></article><article class="panel"><h3>Responsible interpretation</h3><p>This is a decision-support prototype. High-severity alerts should be verified with firewall, endpoint and authentication logs before response action.</p></article></div>
+    </section>
+  </main>
+
+  <script>
+    const navItems = document.querySelectorAll('.nav-item');
+    function openTab(id) {
+      navItems.forEach(x => x.classList.toggle('active', x.dataset.tab === id));
+      document.querySelectorAll('.tab-panel').forEach(x => x.classList.toggle('active', x.id === id));
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+    navItems.forEach(item => item.addEventListener('click', () => openTab(item.dataset.tab)));
+    document.querySelector('.jump-analyze').addEventListener('click', () => openTab('analyze'));
+
+    document.getElementById('prediction-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const card = document.getElementById('result-card');
+      card.className = 'panel result-card loading';
+      card.innerHTML = '<div class="loader"></div><h3>Analyzing behavior...</h3><p>Comparing this connection with learned traffic patterns.</p>';
+      const data = Object.fromEntries(new FormData(event.target).entries());
+      Object.keys(data).forEach(k => { if (!['protocol','service'].includes(k)) data[k] = Number(data[k]); });
+      const response = await fetch('/api/predict', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+      const result = await response.json();
+      const anomalous = result.prediction !== 'Normal';
+      card.className = 'panel result-card ' + (anomalous ? 'detected' : 'safe');
+      card.innerHTML = `<div class="score-ring" style="--score:${Math.round(result.anomaly_score*100)*3.6}deg"><span>${Math.round(result.anomaly_score*100)}<small>/100</small></span></div>
+        <span class="result-tag">${result.severity} SEVERITY</span><h3>${result.prediction}</h3>
+        <p>${anomalous ? 'Suspicious behavior detected. Review source and destination context before taking action.' : 'Traffic pattern is consistent with expected network behavior.'}</p>
+        <div class="result-meta"><span>Confidence <b>${(result.confidence*100).toFixed(1)}%</b></span><span>Protocol <b>${result.protocol}</b></span><span>Service <b>${result.service}</b></span></div>`;
+    });
+
+    document.getElementById('csv-file').addEventListener('change', async (event) => {
+      const host = document.getElementById('batch-result');
+      if (!event.target.files.length) return;
+      host.innerHTML = '<article class="panel batch-loading"><div class="loader"></div><h3>Scanning dataset...</h3></article>';
+      const body = new FormData(); body.append('file', event.target.files[0]);
+      const response = await fetch('/api/upload', {method:'POST', body});
+      const result = await response.json();
+      if (!response.ok) { host.innerHTML = `<article class="panel error-box">${result.error}</article>`; return; }
+      const rows = result.records.map(r => `<tr><td>${r.prediction}</td><td><span class="severity ${r.severity.toLowerCase()}">${r.severity}</span></td><td>${r.protocol || '-'}</td><td>${r.service || '-'}</td><td>${(r.anomaly_score*100).toFixed(1)}%</td></tr>`).join('');
+      host.innerHTML = `<div class="batch-kpis"><article><span>Rows scanned</span><strong>${result.rows}</strong></article><article><span>Anomalies</span><strong>${result.anomalies}</strong></article><article><span>Critical</span><strong>${result.critical}</strong></article></div>
+        <article class="panel chart-panel"><img src="data:image/png;base64,${result.chart}"></article>
+        <article class="panel performance-table"><table><thead><tr><th>Prediction</th><th>Severity</th><th>Protocol</th><th>Service</th><th>Anomaly score</th></tr></thead><tbody>${rows}</tbody></table></article>`;
+    });
+  </script>
+</body>
+</html>
+
